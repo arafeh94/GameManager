@@ -22,8 +22,8 @@ pub struct Config {
     pub exes: BTreeMap<String, PathBuf>,
     /// Banner picture picked by hand, by game id.
     pub pictures: BTreeMap<String, PathBuf>,
-    /// Cheat Engine's program, when picked by hand instead of found.
-    pub cheat_engine: Option<PathBuf>,
+    /// Karo's program, when picked by hand instead of found.
+    pub karo: Option<PathBuf>,
     /// Automatic backups kept per game. Manual ones are never removed.
     pub keep_auto: usize,
 }
@@ -39,7 +39,7 @@ impl Default for Config {
             save_dirs: BTreeMap::new(),
             exes: BTreeMap::new(),
             pictures: BTreeMap::new(),
-            cheat_engine: None,
+            karo: None,
             keep_auto: 20,
         }
     }

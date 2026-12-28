@@ -3,7 +3,7 @@ use crate::env::strip;
 use crate::{Game, Res};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, HANDLE};
+use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ACCESS_DENIED, FILETIME, HANDLE};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
 use windows_sys::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
 use windows_sys::Win32::System::Threading::*;
@@ -23,11 +23,18 @@ pub fn launch(g: &Game, option: Option<&str>) -> Res<()> {
 
 /// Opens a program or link the way Explorer does, so the admin prompt shows when one is needed.
 pub fn shell(target: &Path, args: &str, dir: Option<&Path>) -> Res<()> {
+    shell_as(target, args, dir, false)
+}
+
+/// The same; `admin` asks Windows for administrator rights.
+pub fn shell_as(target: &Path, args: &str, dir: Option<&Path>, admin: bool) -> Res<()> {
     let wide = |s: &std::ffi::OsStr| -> Vec<u16> { std::os::windows::ffi::OsStrExt::encode_wide(s).chain([0]).collect() };
     let (t, a, d) = (wide(target.as_os_str()), wide(args.as_ref()), dir.map(|d| wide(d.as_os_str())));
+    let verb = wide("runas".as_ref());
+    let verb = if admin { verb.as_ptr() } else { std::ptr::null() };
     let d = d.as_ref().map_or(std::ptr::null(), |d| d.as_ptr());
     let r = unsafe {
-        windows_sys::Win32::UI::Shell::ShellExecuteW(std::ptr::null_mut(), std::ptr::null(), t.as_ptr(), a.as_ptr(), d, 1)
+        windows_sys::Win32::UI::Shell::ShellExecuteW(std::ptr::null_mut(), verb, t.as_ptr(), a.as_ptr(), d, 1)
     };
     if r as usize > 32 { Ok(()) } else { Err(format!("Windows could not start it (code {})", r as usize)) }
 }
@@ -89,6 +96,18 @@ pub fn biggest(g: &Game) -> Option<(u32, PathBuf)> {
         }
     });
     best.1
+}
+
+/// Whether only an administrator may change this program, because it runs as one.
+pub fn needs_admin(pid: u32) -> bool {
+    unsafe {
+        let h = OpenProcess(PROCESS_VM_OPERATION | PROCESS_VM_READ | PROCESS_VM_WRITE, 0, pid);
+        if h.is_null() {
+            return GetLastError() == ERROR_ACCESS_DENIED;
+        }
+        CloseHandle(h);
+        false
+    }
 }
 
 pub fn running(g: &Game) -> bool {

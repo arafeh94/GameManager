@@ -20,7 +20,7 @@ gm launch <game> set <option> [flags] -- <program> [arguments]
     --watch <folder>   programs in this folder also count as the game running
 gm launch <game> default <option | normal>
 gm launch <game> remove <option>
-gm launch <game> cheats <on | off> [table.CT]   Play also opens Cheat Engine attached to the game
+gm launch <game> cheats <on | off> [table.CT]   Play also opens Karo attached to the game
 gm launch <game> cheat <name> <on | off> [amount]   one of the built-in cheats, listed by gm cheats
 gm cheats                          the built-in cheats, which work in every game
 
@@ -119,7 +119,7 @@ fn launch(g: &Game, a: &[String]) -> Res<()> {
     }
     println!("{}: Play uses {}", g.name, o.default.as_deref().unwrap_or("the normal launch"));
     if o.cheats {
-        println!("Cheat Engine: on, table: {}", o.table.as_ref().map_or("none".into(), |t| t.display().to_string()));
+        println!("Karo: on, table: {}", o.table.as_ref().map_or("none".into(), |t| t.display().to_string()));
         println!("Built-in cheats on: {}", if o.scripts.is_empty() { "none".into() } else { o.scripts.join(", ") });
     }
     println!("{}", serde_json::to_string_pretty(&o.list).map_err(|e| e.to_string())?);
@@ -223,7 +223,6 @@ fn run() -> Res<()> {
             });
             config::set_played(&g.id)?;
             if play::wait_closed(g, Duration::from_secs(180)) {
-                // It closes Cheat Engine, so it has to finish.
                 if let Some(t) = engine {
                     let _ = t.join();
                 }

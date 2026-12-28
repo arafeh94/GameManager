@@ -114,7 +114,7 @@ pub fn picture_part(p: &Painter, r: Rect, whole: Rect, t: &TextureHandle, round:
 pub enum Look {
     Main,
     Plain,
-    /// Play, for a game that starts with Cheat Engine: violet, with a bolt.
+    /// Play, for a game that starts with Karo: violet, with a bolt.
     Boost,
 }
 

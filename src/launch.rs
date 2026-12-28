@@ -31,7 +31,7 @@ pub struct Options {
     /// The option Play uses. None: the normal launch.
     pub default: Option<String>,
     pub list: Vec<Launch>,
-    /// Play also opens Cheat Engine on the game, with this table when there is one.
+    /// Play also opens Karo on the game, with this table when there is one.
     pub cheats: bool,
     pub table: Option<PathBuf>,
     /// The built-in cheats that are on, by file name. See `cheat::list`.

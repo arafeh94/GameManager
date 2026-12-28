@@ -15,7 +15,7 @@ pub struct Info {
     pub size: u64,
     pub error: Option<String>,
     pub launch: launch::Options,
-    /// Cheat Engine is installed.
+    /// Karo is installed.
     pub engine: bool,
 }
 
@@ -28,7 +28,7 @@ pub enum Pick {
     Exe(String),
     Picture(String),
     Table(String),
-    CheatEngine,
+    Karo,
 }
 
 pub enum Msg {
@@ -222,7 +222,7 @@ impl Work {
             let r = match p {
                 Pick::Picture(_) => d.add_filter("Picture", &["jpg", "jpeg", "png"]).pick_file(),
                 Pick::Table(_) => d.add_filter("Cheat table", &["ct"]).pick_file(),
-                Pick::Program | Pick::Exe(_) | Pick::CheatEngine => d.add_filter("Program", &["exe"]).pick_file(),
+                Pick::Program | Pick::Exe(_) | Pick::Karo => d.add_filter("Program", &["exe"]).pick_file(),
                 _ => d.pick_folder(),
             };
             if let Some(r) = r {
@@ -305,7 +305,7 @@ fn helper(args: &[&str]) -> Res<()> {
     std::process::Command::new(own).args(args).env("GM_DATA", &data).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
-/// Opens Cheat Engine once the game is up. A process of its own, so closing the window does not stop it.
+/// Opens Karo once the game is up. A process of its own, so closing the window does not stop it.
 pub fn run_cheat(id: &str) {
     let Some(games) = config::cached_library() else { return };
     let Some(g) = games.iter().find(|g| g.id == id) else { return };

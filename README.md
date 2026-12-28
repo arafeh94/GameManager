@@ -31,26 +31,21 @@ Options can also set a working folder, environment variables, and commands to ru
 (`--dir`, `--env`, `--before`, `--after`). If the game runs from a folder outside its own, add `--watch <folder>`,
 or its saves are not backed up when it closes.
 
-### Cheat Engine
+### Karo
 
-`gm launch "Skyrim" cheats on "C:\path\Skyrim.CT"` makes Play also open Cheat Engine attached to the game, with that table.
-It closes when the game closes, unless the user added addresses to its list. One still open is used again on the next run of the same game and table.
-The table is optional. `cheats off` stops it.
+`gm launch "Skyrim" cheats on "C:\path\Skyrim.CT"` makes Play also open Karo attached to the game, with that Cheat Engine table.
+It closes after the game, unless its list has changes that aren't saved. The table is optional. `cheats off` stops it.
 
 Built-in cheats work in every game and are switched one by one, also while the game runs:
 
     .\gm.exe cheats                                        list them
-    .\gm.exe launch "Skyrim" cheat focus-shot on 0.6     switch one on, here at 0.6x (also turns Cheat Engine on)
+    .\gm.exe launch "Skyrim" cheat focus-shot on 0.6     switch one on, here at 0.6x (also turns Karo on)
 
-To add one, put a Lua file in `cheats`. Its first line is `-- ` and the name to show.
-A second line `-- range 0.5 1 0.75` adds a slider: lowest, highest and usual amount, passed to `tick`. It returns a table with any of
-`tick` (called about 60 times a second while the cheat is on and a game is attached) and `off` (called when it is switched off).
-Copy `cheats\focus-shot.lua` to start. Errors go to `data\cheat-engine\errors.log`.
-Game Manager puts `game-manager.lua` in Cheat Engine's `autorun` folder to run them; it does nothing in a Cheat Engine opened by hand.
+They are speeds while a key is held: add one to `list` in `src\cheat.rs`.
+Game Manager writes them to `data\karo` and starts `karo.exe --game <process id> --keys <file> [table.CT]`.
 
-Game Manager finds Cheat Engine by itself; another copy can be picked in Settings (`cheat_engine` in `data\config.json`).
-
-Cheat Engine is off by default. Turn it or a cheat on only when the user asks for it.
+Karo comes from My Apps; another copy can be picked in Settings (`karo` in `data\config.json`).
+It is off by default. Turn it or a cheat on only when the user asks for it.
 
 ### Rules
 
@@ -64,7 +59,6 @@ Cheat Engine is off by default. Turn it or a cheat on only when the user asks fo
 - `data\launch.json`: launch options. Change them with `gm launch`.
 - `data\config.json`: settings. `no_saves` lists games whose saves are never touched.
 - `data\art`: downloaded covers. Safe to delete.
-- `cheats`: the built-in cheats, one Lua file each.
 - Backups are plain zip files, one folder per game, in the backup folder shown in Settings.
 
 Build: `cargo build --release`. Tests: `cargo test`.

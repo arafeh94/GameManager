@@ -128,13 +128,13 @@ impl App {
                         self.set_launch(&id, |o| o.table = Some(path));
                         continue;
                     }
-                    if matches!(p, Pick::CheatEngine) && !cheat::is_engine(&path) {
-                        self.tell("That program is not Cheat Engine".to_string(), true);
+                    if matches!(p, Pick::Karo) && !cheat::is_engine(&path) {
+                        self.tell("That program is not Karo".to_string(), true);
                         continue;
                     }
                     match p {
                         Pick::Table(_) => {}
-                        Pick::CheatEngine => self.cfg.cheat_engine = Some(path),
+                        Pick::Karo => self.cfg.karo = Some(path),
                         Pick::Program | Pick::GameFolder => self.cfg.added.push(path),
                         Pick::GamesFolder => self.cfg.game_folders.push(path),
                         Pick::BackupFolder => self.cfg.backup_dir = path,
@@ -743,7 +743,7 @@ impl App {
             self.set_launch(&g.id, |o| o.default = next);
         }
         let can = info.engine;
-        label(1.0, "Cheat Engine", if can { TEXT } else { MUTED }, 200.0);
+        label(1.0, "Karo", if can { TEXT } else { MUTED }, 200.0);
         let r = Rect::from_min_size(pos2(right - 40.0, card.top() + 58.0), vec2(40.0, 24.0));
         if switch(ui, r, ("cheats", &g.id), o.cheats && can, can) {
             self.set_launch(&g.id, |o| o.cheats = !o.cheats);
@@ -751,7 +751,7 @@ impl App {
         let room = card.width() - 40.0;
         if !info.engine {
             let (go, w) = side(2.0, "Get", true);
-            label(2.0, "Cheat Engine is not installed", MUTED, room - w - 12.0);
+            label(2.0, "Karo is not installed", MUTED, room - w - 12.0);
             if go {
                 self.get_engine();
             }
@@ -771,9 +771,9 @@ impl App {
         }
     }
 
-    /// Opens Cheat Engine's website.
+    /// Opens Karo in My Apps, or the page My Apps comes from.
     fn get_engine(&mut self) {
-        if let Err(e) = gm::play::shell(cheat::SITE.as_ref(), "", None) {
+        if let Err(e) = cheat::get() {
             self.tell(e, true);
         }
     }
@@ -792,7 +792,7 @@ impl App {
         };
         let updating = self.busy.contains("");
         let keep = self.cfg.keep_auto;
-        let engine = cheat::known(self.cfg.cheat_engine.as_deref());
+        let engine = cheat::known(self.cfg.karo.as_deref());
         let found = engine.is_some();
         let engine = engine.map_or("Not found. Get it, or choose where it is.".into(), |p| p.parent().unwrap_or(&p).display().to_string());
         let rows = [
@@ -801,7 +801,7 @@ impl App {
             ("Backups to keep", format!("The newest {keep} per game. The ones you make yourself always stay."), keep.to_string(), true),
             ("Hidden games", hidden, "Show".into(), !self.cfg.hidden.is_empty()),
             ("Save locations", "The list of where games keep their saves.".into(), if updating { "Updating" } else { "Update" }.into(), !updating),
-            ("Cheat Engine", engine, if found { "Change" } else { "Choose" }.into(), true),
+            ("Karo", engine, if found { "Change" } else { "Choose" }.into(), true),
         ];
         let w = (r.width() - SIDE * 2.0).min(784.0);
         for (n, (t, v, b, on)) in rows.iter().enumerate() {
@@ -834,7 +834,7 @@ impl App {
                     self.cfg.hidden.clear();
                     self.save_config();
                 }
-                5 => self.work.pick(Pick::CheatEngine),
+                5 => self.work.pick(Pick::Karo),
                 _ => {
                     self.busy.insert(String::new());
                     self.work.update_list();
