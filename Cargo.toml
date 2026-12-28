@@ -1,0 +1,46 @@
+[package]
+name = "game-manager"
+version = "1.0.1"
+edition = "2021"
+
+[lib]
+name = "gm"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gm"
+path = "src/main.rs"
+
+[[bin]]
+name = "GameManager"
+path = "src/gui/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+winreg = "0.55"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation", "Win32_System_Com", "Win32_System_SystemInformation",
+  "Win32_System_Threading", "Win32_System_ProcessStatus", "Win32_System_Diagnostics_ToolHelp",
+  "Win32_Storage_FileSystem", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi",
+] }
+serde_yaml_ng = "0.10"
+eframe = { version = "0.31", default-features = false, features = ["glow"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+raw-window-handle = "0.6"
+rfd = { version = "0.15", default-features = false }
+
+[build-dependencies]
+winresource = "0.1"
+
+[features]
+# Lets a test feed mouse and keyboard input from a file. Never in the real build.
+testing = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

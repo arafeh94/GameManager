@@ -1,0 +1,15 @@
+{
+  "package": "com.arafeh.gamemanager",
+  "name": "Game Manager",
+  "tagline": "Your games and their saves",
+  "description": "Finds the games on your PC, starts them from one place, and backs up your saves every time you stop playing.",
+  "category": "Games",
+  "color": "#3A3154",
+  "windows": {
+    "build": "python store/build.py",
+    "exe": "target/release/GameManager.exe",
+    "install": "copy",
+    "path": "GameManager/GameManager.exe",
+    "minOs": 18362
+  }
+}
