@@ -3,7 +3,7 @@ use crate::work::{Info, Msg, Pick, Work};
 use eframe::egui::{self, *};
 use gm::art::Kind;
 use gm::backup::{self, Backup};
-use gm::config::{self, Config};
+use gm::config::{self, Config, KaroWindow};
 use gm::{cheat, launch, Game};
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
@@ -779,7 +779,7 @@ impl App {
     }
 
     fn settings(&mut self, ui: &mut Ui) {
-        let size = vec2(ui.available_width(), ui.available_height().max(690.0));
+        let size = vec2(ui.available_width(), ui.available_height().max(774.0));
         let (r, _) = ui.allocate_exact_size(size, Sense::hover());
         text(ui.painter(), r.min + vec2(SIDE, 92.0), "Settings", 28.0, TEXT, W::Bold, 400.0);
         let hidden = match self.cfg.hidden.len() {
@@ -795,6 +795,11 @@ impl App {
         let engine = cheat::known(self.cfg.karo.as_deref());
         let found = engine.is_some();
         let engine = engine.map_or("Not found. Get it, or choose where it is.".into(), |p| p.parent().unwrap_or(&p).display().to_string());
+        let (how, about) = match self.cfg.karo_window {
+            KaroWindow::Tray => ("In tray", "Karo opens as an icon next to the clock. Click it to see the window."),
+            KaroWindow::Minimized => ("Minimized", "Karo opens on the taskbar, without a window over the game."),
+            KaroWindow::Window => ("Window", "Karo opens its window over the game."),
+        };
         let rows = [
             ("Backup folder", self.cfg.backup_dir.display().to_string(), "Change".to_string(), true),
             ("Game folders", folders, "Add".into(), true),
@@ -802,6 +807,7 @@ impl App {
             ("Hidden games", hidden, "Show".into(), !self.cfg.hidden.is_empty()),
             ("Save locations", "The list of where games keep their saves.".into(), if updating { "Updating" } else { "Update" }.into(), !updating),
             ("Karo", engine, if found { "Change" } else { "Choose" }.into(), true),
+            ("Start Karo", about.into(), how.into(), true),
         ];
         let w = (r.width() - SIDE * 2.0).min(784.0);
         for (n, (t, v, b, on)) in rows.iter().enumerate() {
@@ -835,6 +841,14 @@ impl App {
                     self.save_config();
                 }
                 5 => self.work.pick(Pick::Karo),
+                6 => {
+                    self.cfg.karo_window = match self.cfg.karo_window {
+                        KaroWindow::Tray => KaroWindow::Minimized,
+                        KaroWindow::Minimized => KaroWindow::Window,
+                        KaroWindow::Window => KaroWindow::Tray,
+                    };
+                    self.save_config();
+                }
                 _ => {
                     self.busy.insert(String::new());
                     self.work.update_list();

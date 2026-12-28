@@ -24,8 +24,19 @@ pub struct Config {
     pub pictures: BTreeMap<String, PathBuf>,
     /// Karo's program, when picked by hand instead of found.
     pub karo: Option<PathBuf>,
+    /// How Karo opens for a game.
+    pub karo_window: KaroWindow,
     /// Automatic backups kept per game. Manual ones are never removed.
     pub keep_auto: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum KaroWindow {
+    #[default]
+    Tray,
+    Minimized,
+    Window,
 }
 
 impl Default for Config {
@@ -40,6 +51,7 @@ impl Default for Config {
             exes: BTreeMap::new(),
             pictures: BTreeMap::new(),
             karo: None,
+            karo_window: KaroWindow::Tray,
             keep_auto: 20,
         }
     }

@@ -1,5 +1,6 @@
 //! Opens Karo on a running game, with a table and the built-in cheats. Karo attaches by itself, follows the game when it
 //! starts again, and closes after it.
+use crate::config::KaroWindow;
 use crate::{config, play, Game, Res};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -114,12 +115,41 @@ fn main_process(g: &Game) -> Option<u32> {
     None
 }
 
+/// The words that keep Karo's window away from the game. Versions before 1.1 would take them for a table.
+fn quietly(karo: &Path) -> &'static str {
+    let how = config::Config::load().map(|c| c.karo_window).unwrap_or_default();
+    match how {
+        _ if version(karo) < (1, 1) => "",
+        KaroWindow::Tray => "--tray ",
+        KaroWindow::Minimized => "--minimized ",
+        KaroWindow::Window => "",
+    }
+}
+
+/// A program's version, from its file. (0, 0) when it doesn't say.
+fn version(p: &Path) -> (u32, u32) {
+    use windows_sys::Win32::Storage::FileSystem::*;
+    let p: Vec<u16> = std::os::windows::ffi::OsStrExt::encode_wide(p.as_os_str()).chain([0]).collect();
+    unsafe {
+        let mut b = vec![0u8; GetFileVersionInfoSizeW(p.as_ptr(), std::ptr::null_mut()) as usize];
+        let (mut at, mut n) = (std::ptr::null_mut(), 0);
+        if b.is_empty()
+            || GetFileVersionInfoW(p.as_ptr(), 0, b.len() as u32, b.as_mut_ptr() as _) == 0
+            || VerQueryValueW(b.as_ptr() as _, [b'\\' as u16, 0].as_ptr(), &mut at, &mut n) == 0
+        {
+            return (0, 0);
+        }
+        let v = (*(at as *const VS_FIXEDFILEINFO)).dwFileVersionMS;
+        (v >> 16, v & 0xFFFF)
+    }
+}
+
 /// Waits for the game and opens Karo on it. One still open for the same game and table goes on instead.
 pub fn attach(g: &Game, table: Option<&Path>) -> Res<()> {
     let karo = engine().ok_or("Karo is not installed")?;
     let pid = main_process(g).ok_or("Karo was not opened, because the game did not start")?;
     sync(&g.id)?;
-    let mut args = format!("--game {pid} --keys \"{}\"", keys_file(&g.id).display());
+    let mut args = format!("{}--game {pid} --keys \"{}\"", quietly(&karo), keys_file(&g.id).display());
     if let Some(t) = table.filter(|t| t.is_file()) {
         args += &format!(" \"{}\"", t.display());
     }
@@ -145,6 +175,12 @@ mod tests {
         assert_eq!(serde_json::to_string(&holds(&o)).unwrap(), r#"[{"keys":[2],"speed":0.5},{"keys":[6],"speed":2.0}]"#);
         o.cheats = false;
         assert!(holds(&o).is_empty());
+    }
+    #[test]
+    fn versions() {
+        let windows = PathBuf::from(std::env::var_os("WINDIR").unwrap());
+        assert!(version(&windows.join("explorer.exe")) >= (6, 2));
+        assert_eq!(version(&windows.join("win.ini")), (0, 0));
     }
     #[test]
     fn where_karo_comes_from() {
