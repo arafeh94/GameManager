@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 const PACKAGE: &str = "com.arafeh.karo";
 /// Where My Apps itself comes from.
-const STORE: &str = "https://store.ngrol.de";
+const STORE: &str = "https://apps.ngrol.de";
 
 fn programs() -> PathBuf {
     PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Programs")
