@@ -917,7 +917,7 @@ impl App {
                     if let (Some(v), Some([lo, hi, _])) = (amount(c), c.range) {
                         let bar = Rect::from_min_max(pos2(left - 1.0, y), pos2(right - 56.0, y + 28.0));
                         let (v, new) = slider(ui, bar, ("amount", &c.id), v, lo, hi);
-                        ui.painter().text(pos2(right, bar.center().y), Align2::RIGHT_CENTER, format!("{v:.2}x"), font(14.0, W::Semi), TEXT);
+                        ui.painter().text(pos2(right, bar.center().y), Align2::RIGHT_CENTER, if hi <= 1.0 { format!("{v:.2}x") } else if v < 9.95 { format!("{v:.1}x") } else { format!("{v:.0}x") }, font(14.0, W::Semi), TEXT);
                         if let Some(v) = new { set = Some((c.id.clone(), v)); }
                         y += 36.0;
                     }

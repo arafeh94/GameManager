@@ -41,6 +41,7 @@ Built-in cheats work in every game and are switched one by one, also while the g
     .\gm.exe cheats                                        list them
     .\gm.exe launch "Skyrim" cheat focus-shot on 0.6     switch one on, here at 0.6x (also turns Karo on)
 
+`focus-shot` slows the game while right click is held (0.5 to 1), `speed-up` speeds it up while the upper thumb button, Mouse 5, is held (1 to 100).
 They are speeds while a key is held: add one to `list` in `src\cheat.rs`.
 Game Manager writes them to `data\karo` and starts `karo.exe --game <process id> --keys <file> [table.CT]`.
 

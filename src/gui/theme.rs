@@ -184,12 +184,17 @@ pub fn slider(ui: &Ui, r: Rect, id: impl std::hash::Hash, value: f32, lo: f32, h
     let id = ui.id().with(id);
     let resp = ui.interact(r, id, Sense::click_and_drag()).on_hover_cursor(CursorIcon::PointingHand);
     let held = id.with("held");
-    let step = |v: f32| ((v * 20.0).round() / 20.0).clamp(lo, hi);
+    // From 1 to 100, the low speeds get as much room as the high ones.
+    let wide = hi / lo > 10.0;
+    let by = |v: f32| if !wide { 0.05 } else if v < 9.95 { 0.1 } else { 1.0 };
+    let step = |v: f32| ((v / by(v)).round() * by(v)).clamp(lo, hi);
+    let place = |v: f32| if wide { (v / lo).ln() / (hi / lo).ln() } else { (v - lo) / (hi - lo) };
+    let value_at = |t: f32| if wide { lo * (hi / lo).powf(t.clamp(0.0, 1.0)) } else { lo + t * (hi - lo) };
     let (a, b) = (r.left() + 9.0, r.right() - 9.0);
     let mut v = ui.data(|d| d.get_temp::<f32>(held)).unwrap_or(value);
     let mut set = None;
     if let Some(p) = resp.interact_pointer_pos() {
-        v = step(lo + (p.x - a) / (b - a) * (hi - lo));
+        v = step(value_at((p.x - a) / (b - a)));
         ui.data_mut(|d| d.insert_temp(held, v));
     }
     if resp.drag_stopped() || resp.clicked() {
@@ -199,15 +204,16 @@ pub fn slider(ui: &Ui, r: Rect, id: impl std::hash::Hash, value: f32, lo: f32, h
     }
     if resp.has_focus() {
         ui.memory_mut(|m| m.set_focus_lock_filter(id, EventFilter { horizontal_arrows: true, ..Default::default() }));
-        let by = ui.input(|i| i.key_pressed(Key::ArrowRight) as i32 - i.key_pressed(Key::ArrowLeft) as i32);
-        if by != 0 {
-            v = step(v + by as f32 * 0.05);
+        let to = ui.input(|i| i.key_pressed(Key::ArrowRight) as i32 - i.key_pressed(Key::ArrowLeft) as i32) as f32;
+        if to != 0.0 {
+            // Down from 10 goes to 9.9, not to 9.
+            v = step(v + to * by(if to < 0.0 { v - 0.1 } else { v }));
             set = Some(v);
         }
     }
     let t = ui.ctx().animate_bool_with_time(id, resp.hovered() || resp.dragged() || resp.has_focus(), FADE);
     let (p, y) = (ui.painter(), r.center().y);
-    let x = a + (b - a) * (v - lo) / (hi - lo);
+    let x = a + (b - a) * place(v);
     let bar = |from: f32, to: f32| Rect::from_min_max(pos2(from, y - 2.0), pos2(to, y + 2.0));
     p.rect_filled(bar(r.left() + 1.0, r.right() - 1.0), 2, Color32::from_rgb(0x3A, 0x41, 0x4D));
     p.rect_filled(bar(r.left() + 1.0, x), 2, ACCENT);

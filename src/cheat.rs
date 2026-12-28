@@ -62,8 +62,13 @@ impl Cheat {
 }
 
 pub fn list() -> Vec<Cheat> {
-    // Slows the game while right click is held.
-    vec![Cheat { id: "focus-shot".into(), name: "Focus Shot".into(), range: Some([0.5, 1.0, 0.75]), key: 2 }]
+    let c = |id: &str, name: &str, range, key| Cheat { id: id.into(), name: name.into(), range: Some(range), key };
+    vec![
+        // Slows the game while right click is held.
+        c("focus-shot", "Focus Shot", [0.5, 1.0, 0.75], 2),
+        // Speeds it up while the upper thumb button (Mouse 5) is held.
+        c("speed-up", "Speed Up", [1.0, 100.0, 2.0], 6),
+    ]
 }
 
 /// One line of the file Karo reads.
@@ -136,6 +141,8 @@ mod tests {
         o.amounts.insert(c.id.clone(), 0.2);
         assert_eq!(c.amount(&o), Some(0.5));
         assert_eq!(serde_json::to_string(&holds(&o)).unwrap(), r#"[{"keys":[2],"speed":0.5}]"#);
+        o.set_script("speed-up", true);
+        assert_eq!(serde_json::to_string(&holds(&o)).unwrap(), r#"[{"keys":[2],"speed":0.5},{"keys":[6],"speed":2.0}]"#);
         o.cheats = false;
         assert!(holds(&o).is_empty());
     }
